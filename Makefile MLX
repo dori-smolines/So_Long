@@ -1,0 +1,83 @@
+# **************************************************************************** #
+#                                                                              #
+#                                                         :::      ::::::::    #
+#    Makefile                                           :+:      :+:    :+:    #
+#                                                     +:+ +:+         +:+      #
+#    By: smolines <smolines@student.42.fr>          +#+  +:+       +#+         #
+#                                                 +#+#+#+#+#+   +#+            #
+#    Created: 2023/11/15 09:42:50 by smolines          #+#    #+#              #
+#    Updated: 2024/06/14 09:26:14 by smolines         ###   ########.fr        #
+#                                                                              #
+# **************************************************************************** #
+
+NAME			= so_long
+
+BONUS			= so_long_bonus
+
+CC          	= cc
+
+CFLAGS      	= -Wall -Wextra -Werror -g3 -I../include -I../minilibx-linux
+
+MLXFLAGS 		= -Lminilibx-linux -lmlx -L/usr/lib/X11 -lXext -lX11 -lm -lbsd
+
+VALGRIND_FLAGS = --leak-check=full --show-leak-kinds=all --track-origins=yes
+
+HEADER_FILES	= so_long.h
+
+HEADER			= -I./include
+
+INCLUDES 		= -I../usr/include -Imlx
+
+SRC_PATH		= src/
+
+OBJ_PATH		= obj/
+
+RM 				= rm -rf
+
+SRCS = create_lst.c \
+	util.c \
+	so_long.c \
+	create_map.c \
+	get_next_line.c \
+	get_next_line_utils.c \
+	lst_display.c \
+	error_free.c \
+	parsing.c \
+	display.c \
+	floodfill.c \
+	
+SRCS_BONUS = 
+
+SRCS_ALL = ${SRCS_BONUS} ${SRCS} 
+
+OBJS = $(addprefix ${OBJ_PATH}, ${SRCS:.c=.o})
+
+OBJS_BONUS = ${SRCS_BONUS:.c=.o}
+
+OBJS_ALL = ${SRCS_ALL:.c=.o}
+
+all: $(NAME)
+
+bonus: ${BONUS}
+
+$(NAME) : ${OBJS}
+	${CC} ${CFLAGS} -o ${NAME} ${OBJS} ${HEADER} s$(MLXFLAGS) 
+	@make -C ../minilibx-linux
+	
+${OBJ_PATH}%.o:	${SRC_PATH}%.c
+	@mkdir -p $(dir $@)
+	${CC} ${CFLAGS} ${HEADER} ${INCLUDES} -g3 -c $< -o $@ 
+	
+clean:
+	rm -rf ${OBJS}${OBJS_BONUS}
+	@make -C ../minilibx-linux clean 
+
+fclean: clean
+	rm -rf $(NAME)
+
+re: fclean all
+
+valgrind: $(NAME)
+	@valgrind $(VALGRIND_FLAGS) ./$(NAME) $(ARGS)
+
+.PHONY: all clean fclean re valgrind	
